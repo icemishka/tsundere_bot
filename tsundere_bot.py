@@ -1,7 +1,8 @@
 import telebot
 from telebot import types
 
-token = ""
+with open("token.txt", "r", encoding="utf-8") as f:
+    token = f.readline().strip()
 bot = telebot.TeleBot(token)
 user_data = {}
 questions = [{"text": "Тебя назвали дураком - твоя реакция?", "options": [("Обижусь", 2), ("Проигнорирую", 1), ("Сам дурак!", 3)]},
@@ -41,7 +42,13 @@ def handle_callback(call):
     bot.answer_callback_query(call.id)
     if call.data == "start_quiz":
         user_data[chat_id] = {"state": "in_quiz", "score": 0}
-        bot.delete_message(chat_id, call.message.message_id)
+        try:
+            bot.delete_message(chat_id, call.message.message_id)
+        except telebot.apihelper.ApiTelegramException as e:
+            if e.error_code == 400:
+                pass
+            else:
+                raise
         send_question(chat_id, 0)
         return
     if chat_id not in user_data:
@@ -55,7 +62,13 @@ def handle_callback(call):
     step = int(step_from_btn)
     score = int(score_from_btn)
 
-    bot.delete_message(chat_id, call.message.message_id)
+    try:
+        bot.delete_message(chat_id, call.message.message_id)
+    except telebot.apihelper.ApiTelegramException as e:
+        if e.error_code == 400:
+            pass
+        else:
+            raise
 
     user_data[chat_id]["score"] += score
     next_step = step + 1
